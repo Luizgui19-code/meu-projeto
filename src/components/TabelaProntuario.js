@@ -3,6 +3,44 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
 export default function TabelaProntuario({ user }) {
+  // Função para exportar os prontuários em formato CSV
+  const exportToCSV = () => {
+    const dataToExport = (searchResult !== null ? searchResult : prontuarios);
+    if (!dataToExport.length) {
+      alert('Nenhum prontuário para exportar.');
+      return;
+    }
+    const headers = [
+      'Nome', 'Idade', 'Data Nascimento', 'Data Atendimento', 'Horário Início', 'Horário Fim',
+      'Alergias', 'Queixa Principal', 'HDA', 'Exame Físico', 'Hipótese Diagnóstica', 'Conduta'
+    ];
+    const rows = dataToExport.map(p => [
+      p.nome_paciente,
+      p.idade,
+      p.data_nascimento,
+      p.data_atendimento,
+      p.horario_inicio,
+      p.horario_fim,
+      p.alergias,
+      p.queixa_principal,
+      p.historia_doenca_atual,
+      p.exame_fisico,
+      p.hipotese_diagnostica,
+      p.conduta
+    ]);
+    let csvContent = '';
+    csvContent += headers.join(';') + '\n';
+    rows.forEach(row => {
+      csvContent += row.map(val => (val ? String(val).replace(/;/g, ',') : '')).join(';') + '\n';
+    });
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'prontuarios.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
   const [prontuarios, setProntuarios] = useState([]);
   const [search, setSearch] = useState('');
   const [searchResult, setSearchResult] = useState(null);
@@ -71,7 +109,7 @@ export default function TabelaProntuario({ user }) {
   return (
     <div>
       <h3>Prontuários</h3>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}>
         <button onClick={fetchProntuarios}>Atualizar</button>
         <input
           type="text"
@@ -80,6 +118,7 @@ export default function TabelaProntuario({ user }) {
           onChange={e => setSearch(e.target.value)}
         />
         <button onClick={handleSearch}>Buscar</button>
+        <button className="btn btn-secondary" onClick={exportToCSV}>Exportar Excel</button>
       </div>
       <div className="records-list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
         {(searchResult !== null ? searchResult : prontuarios).length === 0 ? (

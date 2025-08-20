@@ -4,34 +4,28 @@ import TabelaProntuario from '../components/TabelaProntuario';
 import { supabase } from '../supabaseClient';
 
 function DiagnosticoAvaliacao({ prontuarios }) {
-  // Agrupa diagnósticos por mês e frequência
+  // Agrupa por hipótese diagnóstica e contabiliza o número de prontuários
   const stats = {};
   prontuarios.forEach(p => {
-    const mes = p.data_atendimento ? new Date(p.data_atendimento).getMonth() + 1 : 'N/A';
     const diag = p.hipotese_diagnostica || 'Não informado';
-    if (!stats[diag]) stats[diag] = {};
-    stats[diag][mes] = (stats[diag][mes] || 0) + 1;
+    stats[diag] = (stats[diag] || 0) + 1;
   });
   return (
     <div className="stat-card" style={{ flexDirection: 'column', alignItems: 'flex-start', marginTop: '2rem' }}>
-      <h3 style={{ marginBottom: '1rem' }}>Principais Diagnósticos por Mês</h3>
+      <h3 style={{ marginBottom: '1rem' }}>Diagnósticos (Hipóteses) e Frequência</h3>
       <table style={{ width: '100%' }}>
         <thead>
           <tr>
-            <th>Diagnóstico</th>
-            <th>Mês</th>
-            <th>Frequência</th>
+            <th>Hipótese Diagnóstica</th>
+            <th>Quantidade de Prontuários</th>
           </tr>
         </thead>
         <tbody>
-          {Object.entries(stats).map(([diag, meses]) => (
-            Object.entries(meses).map(([mes, freq], idx) => (
-              <tr key={diag + mes}>
-                {idx === 0 ? <td rowSpan={Object.keys(meses).length}>{diag}</td> : null}
-                <td>{mes}</td>
-                <td>{freq}</td>
-              </tr>
-            ))
+          {Object.entries(stats).map(([diag, freq]) => (
+            <tr key={diag}>
+              <td>{diag}</td>
+              <td>{freq}</td>
+            </tr>
           ))}
         </tbody>
       </table>

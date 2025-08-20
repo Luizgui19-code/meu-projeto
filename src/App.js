@@ -63,7 +63,7 @@ function App() {
           <nav className="nav">
             <button className={`nav-btn${tab==='dashboard'?' active':''}`} onClick={()=>setTab('dashboard')}>Dashboard</button>
             <button className={`nav-btn${tab==='records'?' active':''}`} onClick={()=>setTab('records')}>Prontuários</button>
-            <button className={`nav-btn${tab==='profile'?' active':''}`} onClick={()=>setTab('profile')}>Perfil</button>
+            {/* <button className={`nav-btn${tab==='profile'?' active':''}`} onClick={()=>setTab('profile')}>Perfil</button> */}
             <button className="logout-btn" onClick={()=>supabase.auth.signOut()}>Sair</button>
           </nav>
         </div>
